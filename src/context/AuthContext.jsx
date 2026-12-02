@@ -6,7 +6,7 @@ import { auth, db } from "../firebase";
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 // The login form asks for a "username"; Firebase Auth needs an email, so we append a fixed domain.
-const toEmail = (u) => (u.includes("@") ? u : `${u.trim().toLowerCase()}@pos.app`);
+export const toEmail = (u) => (u.includes("@") ? u : `${u.trim().toLowerCase()}@pos.app`);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);

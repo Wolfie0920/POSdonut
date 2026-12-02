@@ -1,7 +1,18 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { toEmail, useAuth } from "../context/AuthContext";
 import StatusMessage from "../components/StatusMessage";
+
+const WRONG = ["auth/invalid-credential", "auth/invalid-login-credentials", "auth/user-not-found", "auth/wrong-password", "auth/invalid-email"];
+const MESSAGES = {
+  "auth/unauthorized-domain": "This website address is not allowed in Firebase yet. Add it under Authentication → Settings → Authorized domains.",
+  "auth/invalid-api-key": "The Firebase settings on this site are missing or wrong. Check the Environment Variables in Vercel, then redeploy.",
+  "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "The Firebase settings on this site are missing or wrong. Check the Environment Variables in Vercel, then redeploy.",
+  "auth/network-request-failed": "Cannot reach Firebase. Check the internet connection.",
+  "auth/too-many-requests": "Too many tries. Wait a few minutes and try again.",
+  "auth/user-disabled": "This account was disabled in Firebase.",
+  "auth/operation-not-allowed": "Email/Password sign-in is not turned on in Firebase Authentication.",
+};
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -16,7 +27,11 @@ export default function Login() {
     e.preventDefault(); setError(""); setInfo("");
     if (!username.trim() || !password) return setError("Enter your username and password.");
     setBusy(true);
-    try { await login(username, password); } catch { setError("Wrong username or password."); }
+    try { await login(username, password); } catch (err) {
+      setError(MESSAGES[err.code] || (WRONG.includes(err.code)
+        ? `No account matches ${toEmail(username)} with that password. Accounts are created in Firebase Authentication with that exact email.`
+        : `Could not sign in (${err.code || "unknown error"}).`));
+    }
     setBusy(false);
   };
   return (
